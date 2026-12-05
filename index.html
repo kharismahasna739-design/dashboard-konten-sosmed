@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Konten Sosmed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working desk tool for a content team, calm, exact, quick to scan.
+   IDEA: an editorial planning board: the month pinned up, each post a tag, results written back on it.
+   PICTURE: the live tool itself: KPI strip, then calendar grid / tracker / idea cards.
+   COLOUR and TYPE: oxford blue band, white panels, magenta only for results; Red Hat Display + Red Hat Text.
+   LAYOUT: blue title band with tabs and KPIs, one full-width working panel below, stacks under 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0e1a3d);--ink:light-dark(#0b1f4b,#e7ecf8);--mute:light-dark(#56638a,#9ba7c8);--line:light-dark(#dce2ee,#22305c);--band:#0b1f4b;--mag:#e0115f;--soft:light-dark(#f6f8fc,#0a1534)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{background:var(--band);color:#fff;padding-bottom:0}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:800}
+.top p{margin:6px 0 18px;color:#b9c4e4}
+.wrap{max-width:1240px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#24396f;border-radius:12px;overflow:hidden;margin-bottom:22px}
+.kpi{background:#102a63;padding:14px 16px}
+.kpi b{display:block;font:800 clamp(24px,3vw,34px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.kpi span{color:#b9c4e4;font-size:14px}.kpi small{display:block;font-size:13px;color:#ff8fb6}
+.kpi.hot b{color:#ff4d8d}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#c8d1ee;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:clamp(22px,2.6vw,30px);margin-inline-end:auto}
+button,.btn{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+button.ghost{background:none;border-color:transparent;color:var(--mute)}
+input,select,textarea{font:16px "Red Hat Text",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+textarea{min-height:80px;resize:vertical}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel h3{font-size:18px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--band);border-radius:6px}
+:root[data-theme=dark] .track i{background:#6d8bdc}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .track i{background:#6d8bdc}}
+.row .v{text-align:right;font-weight:600;white-space:nowrap}
+.cols{display:flex;align-items:flex-end;gap:8px;height:180px;padding-top:10px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:13px;color:var(--mute)}
+.cols i{width:100%;max-width:46px;background:var(--mag);border-radius:6px 6px 0 0;min-height:2px}
+.cols b{color:var(--ink);font-size:13px;white-space:nowrap}
+.muted{color:var(--mute)}.note{font-size:14px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);gap:1px}
+.cal .h{background:var(--soft);padding:8px;font-size:13px;font-weight:600;color:var(--mute)}
+.day{background:var(--panel);min-height:118px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.day.out{background:var(--soft);opacity:.55}.day.today .n{background:var(--mag);color:#fff}
+.n{font-size:13px;font-weight:600;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.chip{display:block;width:100%;text-align:left;font:500 13px/1.3 "Red Hat Text",sans-serif;padding:4px 6px;border-radius:6px;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink);min-height:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.done{opacity:.7}
+.agenda{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:12px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.num{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag.ok{background:#e0115f18;border-color:#e0115f55;color:var(--mag)}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col h3{font-size:16px;margin-bottom:10px;display:flex;justify-content:space-between}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.card h4{margin:0 0 6px;font:700 16px/1.3 "Red Hat Display",sans-serif}
+.card p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.card .acts button{min-height:38px;font-size:14px;padding:0 12px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+dialog{border:0;border-radius:16px;padding:0;width:min(680px,94vw);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#070f26aa}
+dialog form{padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+dialog h2{grid-column:1/-1;font-size:24px}
+dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.full{grid-column:1/-1}
+fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}
+legend{font-weight:700;padding:0 6px}
+.foot{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.foot .del{margin-inline-end:auto;color:var(--mag)}
+#status{font-size:13px;color:#b9c4e4;margin-bottom:8px}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ideas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.cal{display:none}.agenda{display:block}
+ dialog form,fieldset{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row{grid-template-columns:6.5em minmax(0,1fr) 4em}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band top"><div class="wrap">
+  <div id="status">Memuat data…</div>
+  <button id="seed" type="button" hidden style="background:none;color:#fff;border-color:#4a5f95;margin:0 0 12px">Muat data contoh</button>
+  <h1>Dashboard konten sosial media</h1>
+  <p>Rencanakan, posting, lalu evaluasi: semua di satu tempat.</p>
+  <div class="kpis" id="kpis"></div>
+  <nav id="tabs">
+    <a href="#ringkasan">Ringkasan</a><a href="#kalender">Kalender</a><a href="#tracker">Tracker &amp; evaluasi</a><a href="#ide">Bank ide</a>
+  </nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="view" id="v-ringkasan">
+    <div class="bar"><h2 id="sumTitle">Performa 30 hari terakhir</h2><button class="pri" data-new="post">+ Konten baru</button></div>
+    <div class="grid2">
+      <div class="panel"><h3>Engagement rate per platform</h3><div id="byPlat"></div></div>
+      <div class="panel"><h3>Engagement rate per pilar konten</h3><div id="byPillar"></div></div>
+      <div class="panel"><h3>Reach per minggu (8 minggu)</h3><div class="cols" id="weekly"></div></div>
+      <div class="panel"><h3>Konten terbaik (ER tertinggi)</h3><div id="top"></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Belum dievaluasi</h3><div id="pending"></div></div>
+    <p class="note">ER = (suka + komentar + share + simpan) ÷ reach × 100.</p>
+  </section>
+
+  <section class="view" id="v-kalender">
+    <div class="bar"><h2 id="calTitle"></h2>
+      <button id="prevM" aria-label="Bulan sebelumnya">←</button><button id="todayM">Hari ini</button><button id="nextM" aria-label="Bulan berikutnya">→</button>
+      <button class="pri" data-new="post">+ Konten baru</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="agenda" id="agenda"></div>
+    <div class="legend" id="legend"></div>
+    <p class="note">Klik tanggal untuk menambah konten di hari itu; klik konten untuk mengedit.</p>
+  </section>
+
+  <section class="view" id="v-tracker">
+    <div class="bar"><h2>Tracker &amp; evaluasi</h2><button class="pri" data-new="post">+ Konten baru</button></div>
+    <div class="bar">
+      <input id="q" placeholder="Cari judul atau pilar…" style="flex:2 1 200px">
+      <select id="fPlat" style="flex:1 1 140px"></select>
+      <select id="fStat" style="flex:1 1 140px"></select>
+    </div>
+    <div class="panel"><table class="stack"><thead><tr><th>Tanggal</th><th>Judul</th><th>Platform</th><th>Pilar</th><th>Status</th><th class="num">Reach</th><th class="num">ER</th><th>Evaluasi</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-ide">
+    <div class="bar"><h2>Bank ide</h2><input id="qi" placeholder="Cari ide…" style="flex:0 1 240px"><button class="pri" data-new="idea">+ Ide baru</button></div>
+    <div class="ideas" id="ideas"></div>
+  </section>
+</div></main>
+
+<dialog id="dPost"><form id="fPost" method="dialog">
+  <h2 id="dPostT">Konten</h2>
+  <label class="full">Judul / hook<input name="title" required></label>
+  <label>Platform<select name="platform"></select></label>
+  <label>Format<select name="format"></select></label>
+  <label>Pilar konten<input name="pillar" list="pillars"></label>
+  <label>Status<select name="status"></select></label>
+  <label>Tanggal<input type="date" name="date" required></label>
+  <label>Jam<input type="time" name="time"></label>
+  <label class="full">Caption / catatan produksi<textarea name="notes"></textarea></label>
+  <fieldset><legend>Hasil (isi setelah diposting)</legend>
+    <label>Reach<input type="number" min="0" name="reach"></label>
+    <label>Suka<input type="number" min="0" name="likes"></label>
+    <label>Komentar<input type="number" min="0" name="comments"></label>
+    <label>Share<input type="number" min="0" name="shares"></label>
+    <label>Simpan<input type="number" min="0" name="saves"></label>
+    <label>Follower baru<input type="number" min="0" name="follows"></label>
+  </fieldset>
+  <label>Evaluasi<select name="verdict"></select></label>
+  <label>Link postingan<input type="url" name="link" placeholder="https://"></label>
+  <label class="full">Pelajaran / apa yang diulang atau diubah<textarea name="lesson"></textarea></label>
+  <div class="foot"><button type="button" class="ghost del" id="delPost">Hapus</button><button type="button" class="ghost" data-close>Batal</button><button class="pri">Simpan</button></div>
+</form></dialog>
+
+<dialog id="dIdea"><form id="fIdea" method="dialog">
+  <h2 id="dIdeaT">Ide</h2>
+  <label class="full">Ide / hook<input name="title" required></label>
+  <label>Pilar konten<input name="pillar" list="pillars"></label>
+  <label>Prioritas<select name="priority"></select></label>
+  <label>Platform<select name="platform"></select></label>
+  <label>Format<select name="format"></select></label>
+  <label class="full">Detail, referensi, angle<textarea name="notes"></textarea></label>
+  <div class="foot"><button type="button" class="ghost del" id="delIdea">Hapus</button><button type="button" class="ghost" data-close>Batal</button><button class="pri">Simpan</button></div>
+</form></dialog>
+<datalist id="pillars"></datalist>
+
+<script>
+{
+const PLAT={Instagram:'#e0115f',TikTok:'#13a4a8',YouTube:'#d8432f',LinkedIn:'#2f6fd8',X:'#6b7280',Facebook:'#5b5fd6'};
+const FORMATS=['Reels','Carousel','Feed foto','Story','Video panjang','Shorts','Thread','Live','Artikel'];
+const STATUS=['Draft','Dijadwalkan','Diposting'];
+const VERDICT=['','Berhasil','Biasa','Perlu perbaikan'];
+const PRIO=['Tinggi','Sedang','Rendah'];
+const PILLARS=['Edukasi','Hiburan','Promosi','Behind the scene','Komunitas'];
+const NUMS=['reach','likes','comments','shares','saves','follows'];
+const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return new Date(y||1970,(m||1)-1,d||1)};
+const fmt=n=>Number(n||0).toLocaleString('id-ID');
+const short=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' rb':fmt(n);
+const pct=n=>n==null?'–':n.toFixed(1).replace('.',',')+'%';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const opts=(a,sel)=>a.map(v=>`<option${v===sel?' selected':''} value="${esc(v)}">${esc(v||'Belum')}</option>`).join('');
+const er=p=>{const r=+p.reach||0;if(!r)return null;return(['likes','comments','shares','saves'].reduce((s,k)=>s+(+p[k]||0),0))/r*100};
+const color=p=>PLAT[p]||'#6b7280';
+
+let db=null,posts=[],ideas=[],calM=new Date();calM.setDate(1);
+const today=ymd(new Date());
+
+/* ---------- storage: db, else this browser ---------- */
+const LS='sosmed-dashboard-v1';
+const local={load(){try{return JSON.parse(localStorage.getItem(LS))||{posts:{},ideas:{}}}catch(e){return{posts:{},ideas:{}}}},
+  save(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}};
+async function save(col,id,data){
+  if(db){try{await db.collection(col).doc(id).set(data)}catch(e){status(e.code==='invalid_argument'?'Kamu hanya punya akses baca.':e.code==='quota_exceeded'?'Penyimpanan penuh: hapus beberapa item lama.':'Gagal menyimpan, coba lagi.')}return}
+  const o=local.load();o[col][id]=data;local.save(o);fromLocal();
+}
+async function del(col,id){
+  if(db){try{await db.collection(col).doc(id).delete()}catch(e){status('Gagal menghapus.')}return}
+  const o=local.load();delete o[col][id];local.save(o);fromLocal();
+}
+function fromLocal(){const o=local.load();posts=Object.entries(o.posts).map(([id,d])=>({id,...d}));ideas=Object.entries(o.ideas).map(([id,d])=>({id,...d}));$('#seed').hidden=!!(posts.length||ideas.length);render()}
+const status=t=>{$('#status').textContent=t};
+
+/* ---------- data contoh (fiktif) untuk demo ---------- */
+function seedDemo(){
+  const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)};
+  // [hari, judul, platform, format, pilar, status, reach, suka, komentar, share, simpan, follower, evaluasi]
+  const P=[
+   [-3,'Contoh: 5 tips packing camping','Instagram','Carousel','Edukasi','Diposting',5200,310,22,41,96,38,'Berhasil'],
+   [-5,'Contoh: Sunrise di bukit','TikTok','Reels','Hiburan','Diposting',9800,520,35,88,40,71,'Berhasil'],
+   [-8,'Contoh: Promo paket akhir pekan','Instagram','Feed foto','Promosi','Diposting',2100,60,4,3,8,5,'Perlu perbaikan'],
+   [-10,'Contoh: Persiapan tim sebelum acara','Instagram','Reels','Behind the scene','Diposting',3900,240,18,20,31,24,'Biasa'],
+   [-12,'Contoh: Cara memilih tenda','YouTube','Shorts','Edukasi','Diposting',6400,280,15,30,52,33,'Berhasil'],
+   [-15,'Contoh: Cerita pengunjung','LinkedIn','Artikel','Komunitas','Diposting',1800,130,12,9,14,10,'Biasa'],
+   [-18,'Contoh: Kuis seputar alam','TikTok','Reels','Hiburan','Diposting',7200,390,40,52,25,45,'Berhasil'],
+   [-21,'Contoh: Diskon musim liburan','Instagram','Carousel','Promosi','Diposting',2600,75,6,4,12,6,'Perlu perbaikan'],
+   [-24,'Contoh: Checklist alat camping','Instagram','Carousel','Edukasi','Diposting',4800,300,19,35,110,29,'Berhasil'],
+   [-28,'Contoh: Keseruan hari kerja','TikTok','Reels','Behind the scene','Diposting',5100,270,21,26,18,34,'Biasa'],
+   [-36,'Contoh: Tips api unggun aman','Instagram','Reels','Edukasi','Diposting',4300,250,16,28,64,27,'Berhasil'],
+   [-42,'Contoh: Tanya jawab pengikut','Instagram','Story','Komunitas','Diposting',1500,70,9,4,5,6,'Biasa'],
+   [2,'Contoh: Rekomendasi spot foto','Instagram','Reels','Hiburan','Dijadwalkan'],
+   [5,'Contoh: Panduan pemula berkemah','YouTube','Video panjang','Edukasi','Dijadwalkan'],
+   [8,'Contoh: Testimoni pengunjung','TikTok','Reels','Komunitas','Draft']
+  ];
+  const I=[
+   ['Hook: "Kesalahan pemula saat berkemah"','Edukasi','Tinggi','TikTok','Reels','Daftar 3 kesalahan umum + solusinya.'],
+   ['Tur singkat fasilitas dalam 30 detik','Behind the scene','Sedang','Instagram','Reels','Jalan dari gerbang sampai area tenda.'],
+   ['Kuis: tebak nama alat camping','Hiburan','Sedang','Instagram','Story','Pakai stiker kuis.'],
+   ['Template itinerary 2 hari 1 malam','Edukasi','Tinggi','Instagram','Carousel','Bisa disimpan dan dibagikan.'],
+   ['Kolaborasi dengan komunitas pendaki','Komunitas','Rendah','LinkedIn','Artikel','Cerita proses kolaborasi.'],
+   ['Promo ulang tahun','Promosi','Rendah','Instagram','Feed foto','Tunggu jadwal acara.']
+  ];
+  const o={posts:{},ideas:{}};
+  P.forEach(r=>{const done=r[5]==='Diposting';
+    o.posts[uid()]={title:r[1],date:d(r[0]),time:'19:00',platform:r[2],format:r[3],pillar:r[4],status:r[5],notes:'',
+      reach:done?r[6]:'',likes:done?r[7]:'',comments:done?r[8]:'',shares:done?r[9]:'',saves:done?r[10]:'',follows:done?r[11]:'',
+      verdict:done?r[12]:'',link:'',lesson:''}});
+  I.forEach(r=>{o.ideas[uid()]={title:r[0],pillar:r[1],priority:r[2],platform:r[3],format:r[4],notes:r[5]}});
+  local.save(o);fromLocal();
+}
+$('#seed').addEventListener('click',seedDemo);
+
+/* ---------- KPIs ---------- */
+function inRange(p,from,to){const d=parse(p.date);return d>=from&&d<to}
+function stats(list){const r=list.reduce((s,p)=>s+(+p.reach||0),0);const e=list.reduce((s,p)=>s+['likes','comments','shares','saves'].reduce((a,k)=>a+(+p[k]||0),0),0);return{n:list.length,reach:r,er:r?e/r*100:null,fol:list.reduce((s,p)=>s+(+p.follows||0),0)}}
+function renderKpis(){
+  const now=new Date(),a=new Date(now);a.setDate(a.getDate()-30);const b=new Date(a);b.setDate(b.getDate()-30);const end=new Date(now);end.setDate(end.getDate()+1);
+  const done=posts.filter(p=>p.status==='Diposting');
+  const cur=stats(done.filter(p=>inRange(p,a,end))),prev=stats(done.filter(p=>inRange(p,b,a)));
+  const diff=(c,p,f)=>p==null||c==null||!p?'':`<small>${c>=p?'▲':'▼'} ${f(Math.abs(c-p))} vs 30 hari sebelumnya</small>`;
+  const next=posts.filter(p=>p.status!=='Diposting'&&p.date>=today).length;
+  $('#kpis').innerHTML=`
+   <div class="kpi"><b>${cur.n}</b><span>Konten diposting (30 hari)</span>${diff(cur.n,prev.n,fmt)}</div>
+   <div class="kpi"><b>${short(cur.reach)}</b><span>Total reach</span>${diff(cur.reach,prev.reach,short)}</div>
+   <div class="kpi hot"><b>${pct(cur.er)}</b><span>Rata-rata engagement rate</span>${diff(cur.er,prev.er,v=>v.toFixed(1).replace('.',',')+' poin')}</div>
+   <div class="kpi"><b>${next}</b><span>Akan tayang · ${ideas.length} ide di bank</span></div>`;
+}
+
+/* ---------- Ringkasan ---------- */
+function bars(groups){
+  const rows=Object.entries(groups).map(([k,l])=>[k,stats(l)]).filter(([,s])=>s.er!=null).sort((x,y)=>y[1].er-x[1].er);
+  if(!rows.length)return'<div class="empty">Isi hasil (reach, suka, dst.) pada konten yang sudah diposting.</div>';
+  const mx=Math.max(...rows.map(r=>r[1].er));
+  return rows.map(([k,s])=>`<div class="row"><span>${esc(k)} <span class="muted">(${s.n})</span></span><div class="track"><i style="width:${(s.er/mx*100).toFixed(1)}%"></i></div><span class="v">${pct(s.er)}</span></div>`).join('');
+}
+function group(list,key){const g={};list.forEach(p=>{const k=p[key]||'Lainnya';(g[k]=g[k]||[]).push(p)});return g}
+function renderSummary(){
+  const a=new Date();a.setDate(a.getDate()-30);const end=new Date();end.setDate(end.getDate()+1);
+  const done=posts.filter(p=>p.status==='Diposting'&&inRange(p,a,end));
+  $('#byPlat').innerHTML=bars(group(done,'platform'));
+  $('#byPillar').innerHTML=bars(group(done,'pillar'));
+  const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const wk=[];for(let i=7;i>=0;i--){const s=new Date(mon);s.setDate(s.getDate()-7*i);const e=new Date(s);e.setDate(e.getDate()+7);wk.push({s,r:stats(posts.filter(p=>p.status==='Diposting'&&inRange(p,s,e))).reach})}
+  const mx=Math.max(1,...wk.map(w=>w.r));
+  $('#weekly').innerHTML=wk.map(w=>`<div><b>${w.r?short(w.r):''}</b><i style="height:${(w.r/mx*78).toFixed(1)}%"></i><span>${w.s.getDate()}/${w.s.getMonth()+1}</span></div>`).join('');
+  const top=posts.filter(p=>p.status==='Diposting'&&er(p)!=null).sort((x,y)=>er(y)-er(x)).slice(0,5);
+  $('#top').innerHTML=top.length?top.map(p=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><button class="chip" style="--c:${color(p.platform)}" data-edit="${esc(p.id)}">${esc(p.title)}</button><span class="v" style="color:var(--mag)">${pct(er(p))}</span></div>`).join(''):'<div class="empty">Belum ada konten dengan data hasil.</div>';
+  const pend=posts.filter(p=>p.status==='Diposting'&&!p.verdict).sort((x,y)=>y.date.localeCompare(x.date));
+  $('#pending').innerHTML=pend.length?pend.map(p=>`<button class="chip" style="--c:${color(p.platform)};margin-bottom:6px;min-height:36px" data-edit="${esc(p.id)}">${esc(p.date)} · ${esc(p.title)} — beri evaluasi</button>`).join(''):'<p class="muted" style="margin:0">Semua konten yang sudah tayang sudah dievaluasi.</p>';
+}
+
+/* ---------- Kalender ---------- */
+function renderCal(){
+  const y=calM.getFullYear(),m=calM.getMonth();
+  $('#calTitle').textContent=MONTHS[m]+' '+y;
+  const first=new Date(y,m,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  const byDate=group(posts,'date');
+  let h=DAYS.map(d=>`<div class="h">${d}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+    if(i>=35&&d.getMonth()!==m)break;
+    const list=(byDate[k]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    h+=`<div class="day${d.getMonth()!==m?' out':''}${k===today?' today':''}" data-day="${k}"><span class="n">${d.getDate()}</span>${list.map(p=>`<button class="chip${p.status==='Diposting'?' done':''}" style="--c:${color(p.platform)}" data-edit="${esc(p.id)}" title="${esc(p.platform+' · '+p.status)}">${p.status==='Diposting'?'✓ ':''}${esc(p.title)}</button>`).join('')}</div>`}
+  $('#cal').innerHTML=h;
+  const mm=posts.filter(p=>{const d=parse(p.date);return d.getFullYear()===y&&d.getMonth()===m}).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $('#agenda').innerHTML=mm.length?mm.map(p=>`<div class="row" style="grid-template-columns:4.5em minmax(0,1fr)"><b>${parse(p.date).getDate()} ${MONTHS[m].slice(0,3)}</b><button class="chip" style="--c:${color(p.platform)};min-height:40px" data-edit="${esc(p.id)}">${esc(p.title)} · ${esc(p.status)}</button></div>`).join(''):'<div class="empty">Belum ada konten bulan ini.</div>';
+  $('#legend').innerHTML=Object.entries(PLAT).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')+'<span style="--c:transparent">✓ = sudah diposting</span>';
+}
+
+/* ---------- Tracker ---------- */
+function renderTable(){
+  const q=$('#q').value.toLowerCase(),fp=$('#fPlat').value,fs=$('#fStat').value;
+  const list=posts.filter(p=>(!fp||p.platform===fp)&&(!fs||p.status===fs)&&(!q||(p.title+' '+(p.pillar||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+  $('#rows').innerHTML=list.length?list.map(p=>`<tr data-edit="${esc(p.id)}"><td style="white-space:nowrap">${esc(p.date)}</td><td><b>${esc(p.title)}</b><br><span class="muted">${esc(p.format||'')}</span></td><td><span class="tag" style="border-color:${color(p.platform)}">${esc(p.platform)}</span></td><td>${esc(p.pillar||'')}</td><td>${esc(p.status)}</td><td class="num">${p.reach?fmt(p.reach):''}</td><td class="num">${er(p)!=null?pct(er(p)):''}</td><td>${p.verdict?`<span class="tag${p.verdict==='Berhasil'?' ok':''}">${esc(p.verdict)}</span>`:''}${p.lesson?`<br><span class="muted">${esc(p.lesson)}</span>`:''}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty">${posts.length?'Tidak ada yang cocok dengan filter.':'Belum ada konten. Klik “+ Konten baru”.'}</div></td></tr>`;
+}
+
+/* ---------- Bank ide ---------- */
+function renderIdeas(){
+  const q=$('#qi').value.toLowerCase();
+  const list=ideas.filter(i=>!q||(i.title+' '+(i.notes||'')+' '+(i.pillar||'')).toLowerCase().includes(q));
+  $('#ideas').innerHTML=PRIO.map(pr=>{const l=list.filter(i=>(i.priority||'Sedang')===pr).sort((a,b)=>(b.created||0)-(a.created||0));
+    return`<div class="col"><h3>Prioritas ${pr.toLowerCase()} <span class="muted">${l.length}</span></h3>${l.map(i=>`<div class="card"><h4>${esc(i.title)}</h4>${i.notes?`<p>${esc(i.notes)}</p>`:''}<span class="tag">${esc(i.pillar||'Tanpa pilar')}</span> <span class="tag" style="border-color:${color(i.platform)}">${esc(i.platform||'')}</span> <span class="tag">${esc(i.format||'')}</span><div class="acts"><button class="pri" data-plan="${esc(i.id)}">Jadwalkan</button><button data-idea="${esc(i.id)}">Edit</button></div></div>`).join('')||'<div class="empty">Kosong</div>'}</div>`}).join('');
+}
+
+function render(){
+  const pl=[...new Set([...PILLARS,...posts.map(p=>p.pillar),...ideas.map(i=>i.pillar)].filter(Boolean))];
+  $('#pillars').innerHTML=pl.map(p=>`<option value="${esc(p)}">`).join('');
+  renderKpis();renderSummary();renderCal();renderTable();renderIdeas();
+}
+
+/* ---------- Forms ---------- */
+const fP=$('#fPost'),fI=$('#fIdea');let editP=null,editI=null,fromIdea=null;
+fP.elements.platform.innerHTML=opts(Object.keys(PLAT));fP.elements.format.innerHTML=opts(FORMATS);fP.elements.status.innerHTML=opts(STATUS);fP.elements.verdict.innerHTML=opts(VERDICT);
+fI.elements.platform.innerHTML=opts(Object.keys(PLAT));fI.elements.format.innerHTML=opts(FORMATS);fI.elements.priority.innerHTML=opts(PRIO,'Sedang');
+$('#fPlat').innerHTML='<option value="">Semua platform</option>'+opts(Object.keys(PLAT));
+$('#fStat').innerHTML='<option value="">Semua status</option>'+opts(STATUS);
+function openPost(p,preset){
+  editP=p?p.id:null;fP.reset();const d=p||preset||{};
+  ['title','platform','format','pillar','status','date','time','notes','verdict','link','lesson',...NUMS].forEach(k=>{if(d[k]!=null)fP.elements[k].value=d[k]});
+  if(!d.date)fP.elements.date.value=today;if(!d.status)fP.elements.status.value='Draft';
+  $('#dPostT').textContent=p?'Edit konten':'Konten baru';$('#delPost').hidden=!p;$('#dPost').showModal();
+}
+function openIdea(i){editI=i?i.id:null;fI.reset();if(i)['title','pillar','priority','platform','format','notes'].forEach(k=>{if(i[k]!=null)fI.elements[k].value=i[k]});
+  $('#dIdeaT').textContent=i?'Edit ide':'Ide baru';$('#delIdea').hidden=!i;$('#dIdea').showModal()}
+fP.addEventListener('submit',async e=>{e.preventDefault();const d={};
+  ['title','platform','format','pillar','status','date','time','notes','verdict','link','lesson'].forEach(k=>d[k]=fP.elements[k].value.trim());
+  NUMS.forEach(k=>d[k]=fP.elements[k].value===''?null:Math.max(0,+fP.elements[k].value));
+  d.updated=Date.now();const id=editP||uid();const idea=fromIdea;$('#dPost').close();fromIdea=null;
+  await save('posts',id,d);if(idea)await del('ideas',idea)});
+fI.addEventListener('submit',async e=>{e.preventDefault();const d={};['title','pillar','priority','platform','format','notes'].forEach(k=>d[k]=fI.elements[k].value.trim());
+  const old=ideas.find(i=>i.id===editI);d.created=old?.created||Date.now();$('#dIdea').close();await save('ideas',editI||uid(),d)});
+$('#delPost').onclick=async()=>{if($('#delPost').dataset.sure!=='1'){$('#delPost').dataset.sure='1';$('#delPost').textContent='Yakin hapus?';return}
+  $('#delPost').dataset.sure='';$('#delPost').textContent='Hapus';$('#dPost').close();await del('posts',editP)};
+$('#delIdea').onclick=async()=>{if($('#delIdea').dataset.sure!=='1'){$('#delIdea').dataset.sure='1';$('#delIdea').textContent='Yakin hapus?';return}
+  $('#delIdea').dataset.sure='';$('#delIdea').textContent='Hapus';$('#dIdea').close();await del('ideas',editI)};
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{d.querySelectorAll('.del').forEach(b=>{b.dataset.sure='';b.textContent='Hapus'});if(d.id==='dPost')fromIdea=null}));
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-edit],[data-new],[data-idea],[data-plan],[data-close],[data-day]');if(!t)return;
+  if(t.dataset.close!=null)return t.closest('dialog').close();
+  if(t.dataset.edit)return openPost(posts.find(p=>p.id===t.dataset.edit));
+  if(t.dataset.new==='post')return openPost(null);
+  if(t.dataset.new==='idea')return openIdea(null);
+  if(t.dataset.idea)return openIdea(ideas.find(i=>i.id===t.dataset.idea));
+  if(t.dataset.plan){const i=ideas.find(x=>x.id===t.dataset.plan);if(!i)return;openPost(null,{title:i.title,pillar:i.pillar,platform:i.platform,format:i.format,notes:i.notes,status:'Dijadwalkan'});fromIdea=i.id;return}
+  if(t.dataset.day)return openPost(null,{date:t.dataset.day});
+});
+$('#prevM').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
+$('#nextM').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()};
+$('#todayM').onclick=()=>{calM=new Date();calM.setDate(1);renderCal()};
+['#q','#fPlat','#fStat'].forEach(s=>$(s).addEventListener('input',renderTable));
+$('#qi').addEventListener('input',renderIdeas);
+
+/* ---------- Tabs on hash ---------- */
+const VIEWS=['ringkasan','kalender','tracker','ide'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'ringkasan';
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',route);route();render();
+
+/* ---------- Connect ---------- */
+(async()=>{
+  try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){status('Mode lokal: data tersimpan di browser ini saja.');fromLocal();return}
+  let got={p:false,i:false};const tm=setTimeout(()=>status('Data belum bisa dijangkau, coba sebentar lagi.'),10000);
+  const ok=()=>{if(got.p&&got.i){clearTimeout(tm);status('Tersimpan otomatis · sinkron di semua perangkat')}};
+  const fail=e=>{clearTimeout(tm);status(e.code==='revoked'?'Akses data berakhir.':'Data tidak bisa dimuat.')};
+  db.collection('posts').onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.title&&p.date);if(!s.metadata.fromCache)got.p=true;ok();render()},fail);
+  db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(d=>({id:d.id,...d.data()})).filter(i=>i.title);if(!s.metadata.fromCache)got.i=true;ok();render()},fail);
+})();
+}
+</script>
+</body>
+</html>
